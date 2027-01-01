@@ -21,6 +21,7 @@ export function getGameRoles(roomCode: string) {
     return {
       id: player.id,
       name: player.name,
+      isEliminated: gameState.eliminatedPlayerIds.includes(player.id),
       role: isImpostor ? "impostor" : "ciudadano",
       word: isImpostor ? undefined : gameState.realWord
       // word: isImpostor ? gameState.fakeWord : gameState.realWord

@@ -5,10 +5,14 @@ import { serviceGetRandomWordByCategory } from "./wordService.js";
 
 export function startGameService(room: Room, numImpostors: number = 1, category: string = "todas") {
 
-  // LIMITACIÓN: No podemos tener más impostores que jugadores
-  if (numImpostors >= room.players.length) {
-    numImpostors = room.players.length - 1; 
+  // Mínimo 3 jugadores: con 2 el impostor ganaría sin jugar
+  if (room.players.length < 3) {
+    return { error: "Se necesitan al menos 3 jugadores" };
   }
+
+  // Los impostores siempre deben ser minoría al empezar
+  const maxImpostors = Math.floor((room.players.length - 1) / 2);
+  numImpostors = Math.max(1, Math.min(numImpostors, maxImpostors));
 
   // 1) Elegimos palabra real de forma aleatoria (USANDO CATEGORÍA)
   const realWord = serviceGetRandomWordByCategory(category); 
@@ -51,10 +55,13 @@ export function startGameService(room: Room, numImpostors: number = 1, category:
     // ✅ ACTUALIZAR: Si ya existe, reiniciamos y actualizamos (esto soluciona la repetición)
     gameState.realWord = realWord;
     gameState.fakeWord = fakeWord;
+    gameState.category = category;
+    gameState.usedWords = [realWord];
     gameState.impostorIds = impostorIds;
     gameState.votes = {};
     gameState.round = (gameState.round || 0) + 1; // Incrementamos la ronda
     gameState.eliminatedPlayerId = undefined;
+    gameState.eliminatedPlayerIds = []; // partida nueva: vuelven todos
     gameState.winner = undefined;
     gameState.startingPlayerId = startingPlayerId; // Guardamos quién empieza
   } else {
@@ -63,8 +70,11 @@ export function startGameService(room: Room, numImpostors: number = 1, category:
       roomCode: room.code,
       realWord,
       fakeWord,
+      category,
+      usedWords: [realWord],
       impostorIds,
       votes: {},
+      eliminatedPlayerIds: [],
       round: 1,    
       startingPlayerId,         
       history: []           
