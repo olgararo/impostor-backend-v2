@@ -18,6 +18,11 @@ export function votePlayer(roomCode: string, voterId: string, targetId: string) 
   const gameState = gameStates.find(gs => gs.roomCode === roomCode);
   if (!gameState) return { error: "Partida no encontrada" };
 
+  if (gameState.winner) return { error: "La partida ya ha terminado" };
+  if (gameState.eliminatedPlayerId) return { error: "La votación de esta ronda está cerrada" };
+  if (gameState.eliminatedPlayerIds.includes(voterId)) return { error: "Los jugadores eliminados no pueden votar" };
+  if (gameState.eliminatedPlayerIds.includes(targetId)) return { error: "Ese jugador ya está eliminado" };
+
   // 5. Guardar o reemplazar el voto
   gameState.votes[voterId] = targetId;
 

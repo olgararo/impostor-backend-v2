@@ -14,7 +14,7 @@ export function endGame(roomCode: string) {
   gameState.history.forEach(r => {
     if (r.winner === "impostors") {
       impostorWins++;
-    } else {
+    } else if (r.winner === "crewmates") {
       crewmateWins++;
     }
   });
